@@ -1,0 +1,1301 @@
+<!DOCTYPE html>
+<html lang="mm">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SUBUU Lucky Draw</title>
+
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-firestore-compat.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;800;900&family=Padauk:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+    <style>
+         :root {
+            --gold-gradient: linear-gradient(180deg, #ffd700, #ffaa00);
+            --gold-glow: 0 0 20px rgba(255, 215, 0, 0.9);
+            --blue-glow: 0 0 30px rgba(0, 204, 255, 0.7);
+            --font-mm: 'Padauk', sans-serif;
+            --font-en: 'Poppins', sans-serif;
+        }
+        
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: var(--font-en);
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: row;
+            color: white;
+            background: #001025 url('https://www.dropbox.com/scl/fi/4mj3oiu9q0k8dqv60dxyo/n.webp?rlkey=7cx26ziq3xeq37knevtwbif5u&st=wqz1tlc4&raw=1') no-repeat center center;
+            background-size: cover;
+        }
+        
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 10, 30, 0.4);
+            z-index: 0;
+        }
+        /* --- Sidebar (Left: History) --- */
+        
+        .sidebar {
+            width: 260px;
+            background: rgba(0, 0, 0, 0.65);
+            backdrop-filter: blur(15px);
+            border-right: 2px solid rgba(255, 215, 0, 0.4);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            z-index: 10;
+        }
+        
+        .sidebar h2 {
+            color: #ffd700;
+            border-bottom: 2px solid #ffd700;
+            padding-bottom: 10px;
+            text-align: center;
+            text-shadow: var(--gold-glow);
+            font-size: 1.1rem;
+        }
+        
+        .history-list {
+            flex-grow: 1;
+            overflow-y: auto;
+            margin-top: 10px;
+        }
+        
+        .history-item {
+            background: rgba(255, 255, 255, 0.1);
+            margin-bottom: 8px;
+            padding: 10px;
+            border-radius: 6px;
+            display: flex;
+            justify-content: space-between;
+            border-left: 4px solid #00d2ff;
+        }
+        /* --- Right Sidebar (Mixed Fast Scroll) --- */
+        
+        .right-sidebar {
+            width: 240px;
+            background: rgba(0, 0, 0, 0.65);
+            backdrop-filter: blur(15px);
+            border-left: 2px solid rgba(255, 215, 0, 0.4);
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            z-index: 10;
+        }
+        
+        .right-sidebar h2 {
+            color: #ffd700;
+            font-size: 1rem;
+            text-align: center;
+            border-bottom: 2px solid #ffd700;
+            padding-bottom: 8px;
+            text-shadow: var(--gold-glow);
+        }
+        
+        .scroll-container {
+            flex-grow: 1;
+            overflow: hidden;
+            position: relative;
+            margin-top: 10px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 8px;
+        }
+        
+        .scroll-content {
+            display: flex;
+            flex-direction: column;
+            animation: scrollUp 12s linear infinite;
+        }
+        
+        .ticket-row {
+            padding: 10px;
+            font-size: 0.85rem;
+            border-bottom: 1px solid rgba(255, 215, 0, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .tier-tag {
+            font-size: 0.65rem;
+            font-weight: bold;
+            padding: 2px 5px;
+            border-radius: 4px;
+            text-transform: uppercase;
+        }
+        
+        .tag-silver {
+            background: #e0e0e0;
+            color: #000;
+        }
+        
+        .tag-gold {
+            background: #ffd700;
+            color: #000;
+        }
+        
+        .tag-vip {
+            background: #ff00ff;
+            color: #fff;
+        }
+        
+        @keyframes scrollUp {
+            0% {
+                transform: translateY(0);
+            }
+            100% {
+                transform: translateY(-50%);
+            }
+        }
+        /* --- Main Content --- */
+        
+        .main-content {
+            flex-grow: 1;
+            position: relative;
+            z-index: 5;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+        }
+        
+        .top-right-logo {
+            position: absolute;
+            top: 20px;
+            right: 30px;
+            width: 110px;
+            filter: drop-shadow(var(--blue-glow));
+            z-index: 30;
+        }
+        
+        .main-title-img {
+            width: 700px;
+            height: auto;
+            margin-top: 25px;
+            margin-bottom: 5px;
+            filter: drop-shadow(0 0 25px rgba(0, 198, 255, 0.8));
+            z-index: 20;
+        }
+        
+        .tier-selector {
+            display: flex;
+            gap: 20px;
+            z-index: 20;
+            align-self: flex-start;
+            margin-left: 415px;
+            margin-top: 50px;
+        }
+        
+        .tier-btn {
+            padding: 15px 45px;
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: #333;
+            background: #e0e0e0;
+            border: 3px solid #fff;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s;
+            text-transform: uppercase;
+        }
+        
+        .tier-btn.active {
+            background: var(--gold-gradient);
+            color: #4a0000;
+            border-color: #ffed4a;
+            transform: scale(1.15);
+            box-shadow: 0 0 30px rgba(255, 215, 0, 0.9);
+        }
+        /* --- Wheel Area --- */
+        
+        .wheel-container {
+            position: relative;
+            width: 700px;
+            height: 700px;
+            margin-top: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .wheel-frame {
+            position: absolute;
+            width: 90%;
+            height: 99%;
+            top: 65%;
+            left: 51%;
+            transform: translate(-50%, -50%);
+            z-index: 5;
+            pointer-events: none;
+            background-size: contain;
+            background-repeat: no-repeat;
+        }
+        /* --- Inner Wheel (Fix CSS here) --- */
+        
+        .wheel-inner {
+            transform-origin: center center;
+            position: absolute;
+            width: 91.5%;
+            height: 91.5%;
+            top: 59%;
+            left: 51%;
+            /* 🔥 ဒီနေရာက အရေးကြီးဆုံးပါ */
+            /* translate က Center မှာ ထိန်းထားပေးပြီး rotate က variable အတိုင်း လည်ပါမယ် */
+            transform: translate(-50%, -50%) rotate(var(--rotate, 0deg));
+            z-index: 4;
+            /* Transition ကို JS ကနေ ထိန်းမယ်ဆိုရင် ဒီမှာ မထည့်လည်း ရပါတယ်၊ ဒါပေမယ့် default ထည့်ထားရင် ပိုကောင်းပါတယ် */
+            transition: transform cubic-bezier(0.15, 0, 0.15, 1);
+        }
+        
+        .spin-trigger {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 10;
+            width: 330px;
+            height: 330px;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+        }
+        
+        .footer-banner {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 45px;
+            background: linear-gradient(90deg, #8a6600, #ffd700, #8a6600);
+            border-top: 2px solid #fff;
+            display: flex;
+            align-items: center;
+            overflow: hidden;
+            z-index: 30;
+        }
+        
+        .ticker-text {
+            white-space: nowrap;
+            font-family: var(--font-mm);
+            font-weight: bold;
+            color: #111;
+            font-size: 1.05rem;
+            animation: scrollTicker 35s linear infinite;
+            padding-left: 100%;
+        }
+        
+        @keyframes scrollTicker {
+            0% {
+                transform: translateX(0);
+            }
+            100% {
+                transform: translateX(-100%);
+            }
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            z-index: 100;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(10px);
+        }
+        
+        .modal-content {
+            background-repeat: no-repeat;
+            background-position: 70% center;
+            background-size: contain;
+            width: 950px;
+            height: 550px;
+            margin-left: 100px;
+            padding: 0;
+            border: none;
+            box-shadow: none;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            animation: popUp 0.5s ease;
+        }
+        
+        .modal h1 {
+            position: absolute;
+            top: -50px;
+            width: 100%;
+            text-align: center;
+            color: #ffd700;
+            margin: 0;
+            font-size: 2rem;
+            text-shadow: 0 0 15px rgba(255, 215, 0, 0.8);
+        }
+        
+        #modalTicket {
+            position: absolute;
+            top: 52%;
+            left: 40%;
+            transform: translate(-50%, -50%);
+            font-size: 2.8rem;
+            font-weight: 900;
+            color: #ffffff;
+            font-family: var(--font-en);
+            letter-spacing: 1px;
+        }
+        
+        #modalPrize {
+            position: absolute;
+            /* 🔥 Ticket နေရာ (52%) ထက် နည်းနည်းအောက်ဆင်းမယ် (အဆင်မပြေရင် ဒီဂဏန်းကို အတိုးအလျှော့လုပ်ပါ) */
+            top: 63%;
+            /* 🔥 Ticket နဲ့ တစ်တန်းတည်းဖြစ်ဖို့ Ticket ရဲ့ left ဂဏန်းအတိုင်းထားပါ */
+            /* (အစ်ကို့ Ticket မှာ left: 28% ထားထားရင် ဒီမှာလည်း 28% ပဲ ထားပါ) */
+            left: 40%;
+            transform: translate(-50%, -50%);
+            /* --- FONT & DESIGN --- */
+            font-size: 2.5rem;
+            /* Ticket ထက် စာလုံးဆိုဒ် သေးမယ် */
+            font-weight: 950;
+            /* စာလုံးအထူ */
+            color: #ffffff;
+            /* အဖြူရောင် (သို့) ရွှေရောင် #ffd700 ထားနိုင်ပါတယ် */
+            font-family: var(--font-mm);
+            /* မြန်မာလို ပေါ်မှာမို့ Font ချိတ်ပေးတာပါ */
+            letter-spacing: 1px;
+            /* ဘေးက အလင်းရောင် (Glow Effect) */
+            z-index: 20;
+            white-space: nowrap;
+            /* စာကြောင်းမကျိုးအောင် */
+            text-shadow: 0 0 5px rgba(0, 0, 0, 0.8);
+        }
+        /* Scroll ဖြစ်မယ့် Container */
+        
+        .scroll-container {
+            height: 500px;
+            /* Sidebar ရဲ့ အမြင့် အစ်ကိုလိုသလို ညှိပါ */
+            overflow: hidden;
+            position: relative;
+        }
+        /* နံပါတ်လေးတွေ ပြေးမယ့် Animation */
+        
+        .scroll-content {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            animation: scrollUp 20s linear infinite;
+            /* မြန်နှုန်းကို 20s နေရာမှာ ပြောင်းနိုင်ပါတယ် */
+        }
+        
+        @keyframes scrollUp {
+            0% {
+                transform: translateY(0);
+            }
+            100% {
+                transform: translateY(-50%);
+            }
+            /* တစ်ဝက်ရောက်ရင် အစကပြန်စဖို့ */
+        }
+        /* နံပါတ်တစ်ခုချင်းစီရဲ့ ပုံစံ */
+        
+        .ticket-no {
+            color: #ffd700;
+            font-size: 16px;
+            font-family: monospace;
+            padding: 5px;
+            border-bottom: 1px solid #ffffff11;
+            text-align: center;
+        }
+        
+        .close-btn {
+            position: absolute;
+            bottom: -70px;
+            background: var(--gold-gradient);
+            color: #4a0000;
+            border: 2px solid #ffed4a;
+            padding: 12px 40px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 1.1rem;
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.6);
+            transition: 0.3s;
+        }
+        
+        .close-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 30px rgba(255, 215, 0, 0.8);
+        }
+        
+        @keyframes popUp {
+            from {
+                transform: scale(0);
+            }
+            to {
+                transform: scale(1);
+            }
+        }
+        
+        #sparkle-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 3;
+        }
+    </style>
+</head>
+
+<body>
+    <audio id="spinSound" src="https://www.soundjay.com/misc/sounds/spinning-wheel-1.mp3" preload="auto"></audio>
+    <audio id="winSound" src="https://www.dropbox.com/scl/fi/eujf0v0xhhpfcq8vswpcx/Tada-sound-effect-TheSoundMachine.mp3?rlkey=fp5f1afw6iw67adggubwpv7gz&st=83gg16qf&dl=1" preload="auto"></audio>
+
+    <div class="sidebar">
+        <h2>🏆 ကံထူးရှင်များ စာရင်း </h2>
+        <div class="history-list" id="historyList"></div>
+    </div>
+
+    <div class="main-content">
+        <img src="https://www.dropbox.com/scl/fi/s5r6w021jrm27ri4w2vzw/mdl-17.png?rlkey=oetg7vkf4atl4ms6dm36vcuyo&st=a4xxfgvn&raw=1" class="top-right-logo" alt="Logo">
+        <img src="https://www.dropbox.com/scl/fi/0uu0g8gdlhvpa3q64wk3t/MM-TXT-copy.png?rlkey=jj1y907gz0mzxh24e3mwd00n7&st=a4kjynop&raw=1" class="main-title-img" alt="Title">
+
+        <div class="tier-selector">
+            <button class="tier-btn active" onclick="selectTier('silver')" id="btn-silver">Silver</button>
+            <button class="tier-btn" onclick="selectTier('gold')" id="btn-gold">Gold </button>
+            <button class="tier-btn" onclick="selectTier('vip')" id="btn-vip">VIP </button>
+        </div>
+
+        <div class="wheel-container">
+            <img src="https://www.dropbox.com/scl/fi/wycpsf21zwl16xhx577tp/wheel-frame.png?rlkey=c9gg0ijlwfw6bgveh86u5nwzo&st=o8ch1aw8&raw=1" class="wheel-frame">
+            <img src="https://www.dropbox.com/scl/fi/gn88o9adprxunxt0txs5n/wh.png?rlkey=zy9byxd7mjeyj211qkv6u5caz&st=pkqucdw8&dl=1" class="wheel-inner" id="wheel">
+            <button class="spin-trigger" id="spinBtn" onclick="spinWheel()"></button>
+        </div>
+
+        <div class="footer-banner">
+            <div class="ticker-text">SUBUU (စုဗူး) ဂိမ်း Websiteမှ ကျင်းပပေးသော နှစ်သစ်မင်္ဂလာ ကျပ်သိန်း 300 ကံစမ်းပွဲကြီး ✦ ယခု အစီစဉ်တွင် အသုံးပြုနေသော Website အပြင် ပတ်သက်သော အကြောင်းအရာ အားလုံး ကို SUBUU (စုဗူး) မှ မူပိုင်ဖြစ်ပါသည် ✦ မူပိုင် www.subuu.bet</div>
+        </div>
+    </div>
+
+    <div class="right-sidebar">
+        <h2>🎟️ TICKETS များ </h2>
+        <div class="scroll-container">
+            <div class="scroll-content" id="tierTicketList"></div>
+        </div>
+    </div>
+
+    <div class="modal" id="winnerModal">
+        <div class="modal-content">
+            <h1>🎉CONGRATULATION🎉</h1>
+            <div id="modalTicket"></div>
+            <div id="modalPrize"></div>
+            <button class="close-btn" onclick="closeModal()">ထပ်ရွေးမယ်</button>
+
+        </div>
+    </div>
+
+    <canvas id="sparkle-canvas"></canvas>
+
+    <script>
+        // --- Firebase Config --- (မပြောင်းလဲပါ)
+        const firebaseConfig = {
+            apiKey: "AIzaSyAkgVaRLGaN-igboLRYjzASzlRkjaLLhvM",
+            authDomain: "tickets-175ad.firebaseapp.com",
+            projectId: "tickets-175ad",
+            storageBucket: "tickets-175ad.firebasestorage.app",
+            messagingSenderId: "721168492796",
+            appId: "1:721168492796:web:da626fe858e764d5774f79",
+            measurementId: "G-EHNMGWSFBY"
+        };
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+
+        // 🔥 ASSETS
+        const assets = {
+            bg: "https://www.dropbox.com/scl/fi/4mj3oiu9q0k8dqv60dxyo/n.webp?rlkey=7cx26ziq3xeq37knevtwbif5u&st=wqz1tlc4&raw=1",
+            logo: "https://www.dropbox.com/scl/fi/s5r6w021jrm27ri4w2vzw/mdl-17.png?rlkey=oetg7vkf4atl4ms6dm36vcuyo&st=a4xxfgvn&raw=1",
+            title: "https://www.dropbox.com/scl/fi/0uu0g8gdlhvpa3q64wk3t/MM-TXT-copy.png?rlkey=jj1y907gz0mzxh24e3mwd00n7&st=a4kjynop&raw=1",
+            frame: "https://www.dropbox.com/scl/fi/wycpsf21zwl16xhx577tp/wheel-frame.png?rlkey=c9gg0ijlwfw6bgveh86u5nwzo&st=o8ch1aw8&raw=1",
+            wheel: "https://www.dropbox.com/scl/fi/gn88o9adprxunxt0txs5n/wh.png?rlkey=zy9byxd7mjeyj211qkv6u5caz&st=pkqucdw8&dl=1",
+            silver: "https://www.dropbox.com/scl/fi/f8kyandnn9wt7w0ejldfi/CARD-copy-1.png?rlkey=ew5oz3jybfopy0zijdbc2e59c&st=x420kcoo&dl=1",
+            gold: "https://www.dropbox.com/scl/fi/bkpr0r7e5jawjyqhq5wnx/Untitled-1.png?rlkey=dddf0ahjkdntg7oqk7u1nt5z1&st=9lajqhcz&dl=1",
+            vip: "https://www.dropbox.com/scl/fi/crkgom076lu8xlahx7v19/VIP-TK-_-FR-web.png?rlkey=c8q1egf8fg6prryyxk11fvog5&st=nk1tvogr&dl=1"
+        };
+
+        const audioUrls = {
+            spin: "https://www.soundjay.com/misc/sounds/spinning-wheel-1.mp3",
+            win: "https://www.dropbox.com/scl/fi/eujf0v0xhhpfcq8vswpcx/Tada-sound-effect-TheSoundMachine.mp3?rlkey=fp5f1afw6iw67adggubwpv7gz&st=83gg16qf&dl=1"
+        };
+
+        let currentTier = 'silver';
+        let isSpinning = false;
+        let currentRotation = 0; // 🔥 လည်ပတ်မှုမှတ်ရန် variable ထည့်လိုက်ပါသည်
+
+        const spinAudio = document.getElementById('spinSound');
+        const winAudio = document.getElementById('winSound');
+
+        // --- GAME DATA ---
+        const firstWinners = {
+            silver: ["ST00023", "ST00025", "ST00036", "ST00042", "ST00043", "ST00053", "ST00064", "ST00067", "ST00071", "ST00072", "ST00080", "ST00081", "ST00084", "ST00087", "ST00093", "ST00098", "ST00109", "ST00114", "ST00118", "ST00123", "ST00127", "ST00129", "ST00132", "ST00140", "ST00143", "ST00149", "ST00152", "ST00156", "ST00165", "ST00166", "ST00169", "ST00173", "ST00179", "ST00180", "ST00184", "ST00205", "ST00207", "ST00210", "ST00211", "ST00222", "ST00223", "ST00231", "ST00243", "ST00263", "ST00266", "ST00279", "ST00284", "ST00286", "ST00287", "ST00288", "ST00293", "ST00295", "ST00313", "ST00340", "ST00363", "ST00368", "ST00375", "ST00387", "ST00407", "ST00408", "ST00417", "ST00433", "ST00437", "ST00440", "ST00442", "ST00455", "ST00460", "ST00466", "ST00478", "ST00480", "ST00481", "ST00484", "ST00488", "ST00499", "ST00501", "ST00510", "ST00513", "ST00516", "ST00522", "ST00526", "ST00529", "ST00536", "ST00539", "ST00544", "ST00557", "ST00563", "ST00572", "ST00580", "ST00581", "ST00596", "ST00607", "ST00608", "ST00610", "ST00619", "ST00623", "ST00628", "ST00634", "ST00639", "ST00645", "ST00647", "ST00649", "ST00657", "ST00659", "ST00674", "ST00675", "ST00678", "ST00683", "ST00697", "ST00702", "ST00708", "ST00711", "ST00719", "ST00725", "ST00733", "ST00750", "ST00755", "ST00758", "ST00770", "ST00790", "ST00793", "ST00798", "ST00801", "ST00810", "ST00813", "ST00828", "ST00833", "ST00835", "ST00837", "ST00859", "ST00862", "ST00866", "ST00867", "ST00873", "ST00877", "ST00880", "ST00882", "ST00884", "ST00907", "ST00914", "ST00918", "ST00922", "ST00933", "ST00936", "ST00945", "ST00946", "ST00954", "ST00956", "ST00972", "ST00973", "ST00981", "ST00990", "ST00991", "ST00995", "ST00996", "ST00007"],
+            gold: ["GT00003", "GT00019", "GT00025", "GT00028", "GT00036", "GT00059", "GT00067", "GT00082", "GT00102", "GT00130", "GT00156", "GT00172", "GT00207", "GT00223", "GT00225", "GT00243", "GT00256", "GT00260", "GT00268", "GT00269", "GT00318", "GT00320", "GT00326", "GT00335", "GT00339", "GT00347", "GT00370", "GT00378", "GT00380", "GT00404", "GT00410", "GT00446", "GT00462", "GT00466", "GT00489", "GT00498", "GT00500", "GT00512", "GT00531", "GT00532", "GT00534", "GT00545", "GT00570", "GT00578", "GT00579", "GT00585", "GT00593", "GT00598", "GT00606", "GT00626", "GT00629", "GT00638", "GT00656", "GT00662", "GT00664", "GT00668", "GT00672", "GT00679", "GT00690", "GT00697", "GT00700", "GT00704", "GT00708", "GT00743", "GT00754", "GT00758", "GT00772", "GT00802", "GT00821", "GT00823", "GT00849", "GT00863", "GT00867", "GT00868", "GT00896", "GT00927", "GT00942", "GT00946"],
+            vip: ["VT00018", "VT00096", "VT00159", "VT00185", "VT00225", "VT00252", "VT00322", "VT00377", "VT00382", "VT00403", "VT00432", "VT00478", "VT00547", "VT00590", "VT00621", "VT00638", "VT00649", "VT00702", "VT00726", "VT00761", "VT00764", "VT00830", "VT00903", "VT00909", "VT00942", "VT00961"]
+        };
+
+        const secondWinners = {
+            silver: [{
+                id: "ST00662",
+                prize: "80,000 UNIT"
+            }, {
+                id: "ST00807",
+                prize: "80,000 UNIT"
+            }, {
+                id: "ST00626",
+                prize: "80,000 UNIT"
+            }, {
+                id: "ST00878",
+                prize: "80,000 UNIT"
+            }, {
+                id: "ST00555",
+                prize: "80,000 UNIT"
+            }, {
+                id: "ST00330",
+                prize: "50,000 UNIT"
+            }, {
+                id: "ST00420",
+                prize: "50,000 UNIT"
+            }, {
+                id: "ST00660",
+                prize: "50,000 UNIT"
+            }, {
+                id: "ST00560",
+                prize: "50,000 UNIT"
+            }, {
+                id: "ST00858",
+                prize: "50,000 UNIT"
+            }, {
+                id: "ST00966",
+                prize: "50,000 UNIT"
+            }, {
+                id: "ST00669",
+                prize: "50,000 UNIT"
+            }, {
+                id: "ST00002",
+                prize: "50,000 UNIT"
+            }, {
+                id: "ST00889",
+                prize: "50,000 UNIT"
+            }, {
+                id: "ST00959",
+                prize: "50,000 UNIT"
+            }, {
+                id: "ST00065",
+                prize: "30,000 UNIT"
+            }, {
+                id: "ST00910",
+                prize: "30,000 UNIT"
+            }, {
+                id: "ST00887",
+                prize: "30,000 UNIT"
+            }, {
+                id: "ST00566",
+                prize: "30,000 UNIT"
+            }, {
+                id: "ST00799",
+                prize: "30,000 UNIT"
+            }, {
+                id: "ST00063",
+                prize: "30,000 UNIT"
+            }, {
+                id: "ST00066",
+                prize: "30,000 UNIT"
+            }, {
+                id: "ST00595",
+                prize: "30,000 UNIT"
+            }, {
+                id: "ST00260",
+                prize: "30,000 UNIT"
+            }, {
+                id: "ST00121",
+                prize: "30,000 UNIT"
+            }, {
+                id: "ST00479",
+                prize: "20,000 UNIT"
+            }, {
+                id: "ST00717",
+                prize: "20,000 UNIT"
+            }, {
+                id: "ST00879",
+                prize: "20,000 UNIT"
+            }, {
+                id: "ST00093",
+                prize: "20,000 UNIT"
+            }, {
+                id: "ST00930",
+                prize: "20,000 UNIT"
+            }, {
+                id: "ST00846",
+                prize: "20,000 UNIT"
+            }, {
+                id: "ST00283",
+                prize: "20,000 UNIT"
+            }, {
+                id: "ST00299",
+                prize: "20,000 UNIT"
+            }, {
+                id: "ST00021",
+                prize: "20,000 UNIT"
+            }, {
+                id: "ST00410",
+                prize: "20,000 UNIT"
+            }, {
+                id: "ST00876",
+                prize: "20,000 UNIT"
+            }, {
+                id: "ST00722",
+                prize: "20,000 UNIT"
+            }, {
+                id: "ST00609",
+                prize: "20,000 UNIT"
+            }, {
+                id: "ST00014",
+                prize: "20,000 UNIT"
+            }, {
+                id: "ST00845",
+                prize: "20,000 UNIT"
+            }, {
+                id: "ST00941",
+                prize: "20,000 UNIT"
+            }, {
+                id: "ST00568",
+                prize: "20,000 UNIT"
+            }, {
+                id: "ST00949",
+                prize: "20,000 UNIT"
+            }, {
+                id: "ST00787",
+                prize: "20,000 UNIT"
+            }, {
+                id: "ST00358",
+                prize: "20,000 UNIT"
+            }, {
+                id: "ST00772",
+                prize: "20,000 UNIT"
+            }, {
+                id: "ST00575",
+                prize: "20,000 UNIT"
+            }, {
+                id: "ST00886",
+                prize: "20,000 UNIT"
+            }, {
+                id: "ST00247",
+                prize: "20,000 UNIT"
+            }, {
+                id: "ST00398",
+                prize: "20,000 UNIT"
+            }],
+            gold: [{
+                id: "GT00521",
+                prize: "200,000 UNIT"
+            }, {
+                id: "GT00488",
+                prize: "100,000 UNIT"
+            }, {
+                id: "GT00022",
+                prize: "100,000 UNIT"
+            }, {
+                id: "GT00365",
+                prize: "100,000 UNIT"
+            }, {
+                id: "GT00111",
+                prize: "100,000 UNIT"
+            }, {
+                id: "GT00539",
+                prize: "100,000 UNIT"
+            }],
+            vip: [{
+                id: "VT00505",
+                prize: "300,000 UNIT"
+            }, {
+                id: "VT00070",
+                prize: "300,000 UNIT"
+            }]
+        };
+
+        let firstPrizePools = {
+            silver: [],
+            gold: [],
+            vip: []
+        };
+
+        // --- FUNCTIONS ---
+        function buildOfflinePools() {
+            const config = {
+                silver: [{
+                    n: "80,000 MMK",
+                    c: 10
+                }, {
+                    n: "50,000 MMK",
+                    c: 10
+                }, {
+                    n: "30,000 MMK",
+                    c: 10
+                }, {
+                    n: "20,000 MMK",
+                    c: 20
+                }, {
+                    n: "80,000 Unit",
+                    c: 20
+                }, {
+                    n: "50,000 Unit",
+                    c: 30
+                }, {
+                    n: "30,000 Unit",
+                    c: 30
+                }, {
+                    n: "20,000 Unit",
+                    c: 25
+                }],
+                gold: [{
+                    n: "300,000 MMK",
+                    c: 5
+                }, {
+                    n: "200,000 MMK",
+                    c: 5
+                }, {
+                    n: "100,000 MMK",
+                    c: 15
+                }, {
+                    n: "200,000 Unit",
+                    c: 22
+                }, {
+                    n: "100,000 Unit",
+                    c: 31
+                }],
+                vip: [{
+                    n: "1,000,000 MMK",
+                    c: 2
+                }, {
+                    n: "500,000 MMK",
+                    c: 4
+                }, {
+                    n: "500,000 Unit",
+                    c: 10
+                }, {
+                    n: "300,000 Unit",
+                    c: 10
+                }]
+            };
+
+            ['silver', 'gold', 'vip'].forEach(tier => {
+                config[tier].forEach(p => {
+                    for (let i = 0; i < p.c; i++) firstPrizePools[tier].push(p.n);
+                });
+                shuffleArray(firstPrizePools[tier]);
+            });
+        }
+
+        function shuffleArray(arr) {
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+        }
+
+        function spinWheel() {
+            if (isSpinning) return;
+
+            let winId = "";
+            let winPrize = "";
+
+            if (firstWinners[currentTier].length > 0) {
+                const idx = Math.floor(Math.random() * firstWinners[currentTier].length);
+                winId = firstWinners[currentTier].splice(idx, 1)[0];
+                winPrize = firstPrizePools[currentTier].length > 0 ? firstPrizePools[currentTier].pop() : "Consolation Unit";
+            } else if (secondWinners[currentTier].length > 0) {
+                const idx = Math.floor(Math.random() * secondWinners[currentTier].length);
+                const winner = secondWinners[currentTier].splice(idx, 1)[0];
+                winId = winner.id;
+                winPrize = winner.prize;
+            } else {
+                alert("မဲနှိုက်ရန် Ticket မရှိတော့ပါ။");
+                return;
+            }
+
+            saveWinHistory(winId, winPrize);
+            startAnimation(winId, winPrize);
+        }
+
+        function startAnimation(ticket, prize) {
+            isSpinning = true;
+            document.getElementById('spinBtn').disabled = true;
+
+            const duration = currentTier === 'vip' ? 7.5 : (currentTier === 'gold' ? 5.5 : 4.5);
+            currentRotation += (8 * 360) + Math.floor(Math.random() * 360);
+
+            const wheel = document.querySelector('.wheel-inner');
+            if (wheel) {
+                wheel.style.transition = `transform ${duration}s cubic-bezier(0.15, 0, 0.15, 1)`;
+                wheel.style.transform = `translate(-50%, -50%) rotate(${currentRotation}deg)`;
+            }
+
+            spinAudio.currentTime = 0;
+            spinAudio.play();
+
+            setTimeout(() => {
+                isSpinning = false;
+                spinAudio.pause();
+                winAudio.currentTime = 0;
+                winAudio.play();
+                document.getElementById('spinBtn').disabled = false;
+                showWinner(ticket, prize);
+            }, duration * 1000);
+        }
+
+        function showWinner(ticket, prize) {
+            const modalContent = document.querySelector('.modal-content');
+            // 🔥 assets.silver/gold/vip ကို တိုက်ရိုက်သုံးလိုက်ပါသည်
+            modalContent.style.backgroundImage = `url('${assets[currentTier]}')`;
+
+            document.getElementById('modalTicket').innerText = ticket;
+            const prizeElem = document.getElementById('modalPrize');
+            if (prizeElem) prizeElem.innerText = prize;
+
+            document.getElementById('winnerModal').style.display = 'flex';
+
+            // History ထဲထည့်ခြင်း
+            const item = document.createElement('div');
+            item.className = 'history-item';
+            item.innerHTML = `<span>${ticket}</span><b style="color:#ffd700">${prize}</b>`;
+            document.getElementById('historyList').prepend(item);
+        }
+
+        function saveWinHistory(id, prize) {
+            let history = JSON.parse(localStorage.getItem('winHistory') || '[]');
+            history.push({
+                id,
+                prize,
+                time: new Date().toLocaleString()
+            });
+            localStorage.setItem('winHistory', JSON.stringify(history));
+        }
+
+        function selectTier(t) {
+            if (!isSpinning) {
+                currentTier = t;
+                document.querySelectorAll('.tier-btn').forEach(b => b.classList.remove('active'));
+                document.getElementById(`btn-${t}`).classList.add('active');
+            }
+        }
+
+        function closeModal() {
+            document.getElementById('winnerModal').style.display = 'none';
+            winAudio.pause();
+        }
+
+        // Preload & Init
+        function preloadAll() {
+            for (let key in assets) {
+                const img = new Image();
+                img.src = assets[key];
+            }
+            spinAudio.src = audioUrls.spin;
+            winAudio.src = audioUrls.win;
+
+            // Apply initial assets
+            document.body.style.backgroundImage = `url('${assets.bg}')`;
+            if (document.getElementById('logoImg')) document.getElementById('logoImg').src = assets.logo;
+            if (document.getElementById('titleImg')) document.getElementById('titleImg').src = assets.title;
+            if (document.getElementById('wheelFrameImg')) document.getElementById('wheelFrameImg').src = assets.frame;
+            if (document.getElementById('wheelInnerImg')) document.getElementById('wheelInnerImg').src = assets.wheel;
+        }
+
+        preloadAll();
+        buildOfflinePools();
+        // (အောက်နားက Sparkle animation code များ ဆက်ထည့်နိုင်ပါသည်)
+
+
+        function initTicketScroll() {
+            const list = document.getElementById('tierTicketList');
+
+            const tickets = [
+                // ST Series
+                "ST00001", "ST00002", "ST00003", "ST00004", "ST00005", "ST00006", "ST00008", "ST00009", "ST00010",
+                "ST00011", "ST00012", "ST00013", "ST00014", "ST00015", "ST00016", "ST00017", "ST00018", "ST00019",
+                "ST00020", "ST00021", "ST00022", "ST00023", "ST00024", "ST00025", "ST00026", "ST00027", "ST00028",
+                "ST00029", "ST00030", "ST00031", "ST00032", "ST00033", "ST00034", "ST00035", "ST00036", "ST00037",
+                "ST00038", "ST00039", "ST00040", "ST00041", "ST00042", "ST00043", "ST00044", "ST00045", "ST00046",
+                "ST00047", "ST00048", "ST00049", "ST00050", "ST00051", "ST00052", "ST00053", "ST00054", "ST00055",
+                "ST00056", "ST00057", "ST00058", "ST00059", "ST00060", "ST00061", "ST00062", "ST00063", "ST00064",
+                "ST00065", "ST00066", "ST00067", "ST00068", "ST00069", "ST00070", "ST00071", "ST00072", "ST00073",
+                "ST00074", "ST00075", "ST00076", "ST00077", "ST00078", "ST00079", "ST00080", "ST00081", "ST00082",
+                "ST00083", "ST00084", "ST00085", "ST00086", "ST00087", "ST00088", "ST00089", "ST00090", "ST00091",
+                "ST00092", "ST00093", "ST00094", "ST00095", "ST00096", "ST00097", "ST00098", "ST00099", "ST00100",
+                "ST00101", "ST00102", "ST00103", "ST00104", "ST00105", "ST00106", "ST00107", "ST00108", "ST00109",
+                "ST00110", "ST00111", "ST00112", "ST00113", "ST00114", "ST00115", "ST00116", "ST00117", "ST00118",
+                "ST00119", "ST00120", "ST00121", "ST00122", "ST00123", "ST00124", "ST00125", "ST00126", "ST00127",
+                "ST00128", "ST00129", "ST00130", "ST00131", "ST00132", "ST00133", "ST00134", "ST00135", "ST00136",
+                "ST00137", "ST00138", "ST00139", "ST00140", "ST00141", "ST00142", "ST00143", "ST00144", "ST00145",
+                "ST00146", "ST00147", "ST00148", "ST00149", "ST00150", "ST00151", "ST00152", "ST00153", "ST00154",
+                "ST00155", "ST00156", "ST00157", "ST00158", "ST00159", "ST00160", "ST00161", "ST00162", "ST00163",
+                "ST00164", "ST00165", "ST00166", "ST00167", "ST00168", "ST00169", "ST00170", "ST00171", "ST00172",
+                "ST00173", "ST00174", "ST00175", "ST00176", "ST00177", "ST00178", "ST00179", "ST00180", "ST00181",
+                "ST00182", "ST00183", "ST00184", "ST00185", "ST00186", "ST00187", "ST00188", "ST00189", "ST00190",
+                "ST00191", "ST00192", "ST00193", "ST00194", "ST00195", "ST00196", "ST00197", "ST00198", "ST00199",
+                "ST00200", "ST00201", "ST00202", "ST00203", "ST00204", "ST00205", "ST00206", "ST00207", "ST00208",
+                "ST00209", "ST00210", "ST00211", "ST00212", "ST00213", "ST00214", "ST00215", "ST00216", "ST00217",
+                "ST00218", "ST00219", "ST00220", "ST00221", "ST00222", "ST00223", "ST00224", "ST00225", "ST00226",
+                "ST00227", "ST00228", "ST00229", "ST00230", "ST00231", "ST00232", "ST00233", "ST00234", "ST00235",
+                "ST00236", "ST00237", "ST00238", "ST00239", "ST00240", "ST00241", "ST00242", "ST00243", "ST00244",
+                "ST00245", "ST00246", "ST00247", "ST00248", "ST00249", "ST00250", "ST00251", "ST00252", "ST00253",
+                "ST00254", "ST00255", "ST00256", "ST00257", "ST00258", "ST00259", "ST00260", "ST00261", "ST00262",
+                "ST00263", "ST00264", "ST00265", "ST00266", "ST00267", "ST00268", "ST00269", "ST00270", "ST00271",
+                "ST00272", "ST00273", "ST00274", "ST00275", "ST00276", "ST00277", "ST00278", "ST00279", "ST00280",
+                "ST00281", "ST00282", "ST00283", "ST00284", "ST00285", "ST00286", "ST00287", "ST00288", "ST00289",
+                "ST00290", "ST00291", "ST00292", "ST00293", "ST00294", "ST00295", "ST00296", "ST00297", "ST00298",
+                "ST00299", "ST00300", "ST00301", "ST00302", "ST00303", "ST00304", "ST00305", "ST00306", "ST00307",
+                "ST00308", "ST00309", "ST00310", "ST00311", "ST00312", "ST00313", "ST00314", "ST00315", "ST00316",
+                "ST00317", "ST00318", "ST00319", "ST00320", "ST00321", "ST00322", "ST00323", "ST00324", "ST00325",
+                "ST00326", "ST00327", "ST00328", "ST00329", "ST00330", "ST00331", "ST00332", "ST00333", "ST00334",
+                "ST00335", "ST00336", "ST00337", "ST00338", "ST00339", "ST00340", "ST00341", "ST00342", "ST00343",
+                "ST00344", "ST00345", "ST00346", "ST00347", "ST00348", "ST00349", "ST00350", "ST00351", "ST00352",
+                "ST00353", "ST00354", "ST00355", "ST00356", "ST00357", "ST00358", "ST00359", "ST00360", "ST00361",
+                "ST00362", "ST00363", "ST00364", "ST00365", "ST00366", "ST00367", "ST00368", "ST00369", "ST00370",
+                "ST00371", "ST00372", "ST00373", "ST00374", "ST00375", "ST00376", "ST00377", "ST00378", "ST00379",
+                "ST00380", "ST00381", "ST00382", "ST00383", "ST00384", "ST00385", "ST00386", "ST00387", "ST00388",
+                "ST00389", "ST00390", "ST00391", "ST00392", "ST00393", "ST00394", "ST00395", "ST00396", "ST00397",
+                "ST00398", "ST00399", "ST00400", "ST00401", "ST00402", "ST00403", "ST00404", "ST00405", "ST00406",
+                "ST00407", "ST00408", "ST00409", "ST00410", "ST00411", "ST00412", "ST00413", "ST00414", "ST00415",
+                "ST00416", "ST00417", "ST00418", "ST00419", "ST00420", "ST00421", "ST00422", "ST00423", "ST00424",
+                "ST00425", "ST00426", "ST00427", "ST00428", "ST00429", "ST00430", "ST00431", "ST00432", "ST00433",
+                "ST00434", "ST00435", "ST00436", "ST00437", "ST00438", "ST00439", "ST00440", "ST00441", "ST00442",
+                "ST00443", "ST00444", "ST00445", "ST00446", "ST00447", "ST00448", "ST00449", "ST00450", "ST00451",
+                "ST00452", "ST00453", "ST00454", "ST00455", "ST00456", "ST00457", "ST00458", "ST00459", "ST00460",
+                "ST00461", "ST00462", "ST00463", "ST00464", "ST00465", "ST00466", "ST00467", "ST00468", "ST00469",
+                "ST00470", "ST00471", "ST00472", "ST00473", "ST00474", "ST00475", "ST00476", "ST00477", "ST00478",
+                "ST00479", "ST00480", "ST00481", "ST00482", "ST00483", "ST00484", "ST00485", "ST00486", "ST00487",
+                "ST00488", "ST00489", "ST00490", "ST00491", "ST00492", "ST00493", "ST00494", "ST00495", "ST00496",
+                "ST00497", "ST00498", "ST00499", "ST00500", "ST00501", "ST00502", "ST00503", "ST00504", "ST00505",
+                "ST00506", "ST00507", "ST00508", "ST00509", "ST00510", "ST00511", "ST00512", "ST00513", "ST00514",
+                "ST00515", "ST00516", "ST00517", "ST00518", "ST00519", "ST00520", "ST00521", "ST00522", "ST00523",
+                "ST00524", "ST00525", "ST00526", "ST00527", "ST00528", "ST00529", "ST00530", "ST00531", "ST00532",
+                "ST00533", "ST00534", "ST00535", "ST00536", "ST00537", "ST00538", "ST00539", "ST00540", "ST00541",
+                "ST00542", "ST00543", "ST00544", "ST00545", "ST00546", "ST00547", "ST00548", "ST00549", "ST00550",
+                "ST00551", "ST00552", "ST00553", "ST00554", "ST00555", "ST00556", "ST00557", "ST00558", "ST00559",
+                "ST00560", "ST00561", "ST00562", "ST00563", "ST00564", "ST00565", "ST00566", "ST00567", "ST00568",
+                "ST00569", "ST00570", "ST00571", "ST00572", "ST00573", "ST00574", "ST00575", "ST00576", "ST00577",
+                "ST00578", "ST00579", "ST00580", "ST00581", "ST00582", "ST00583", "ST00584", "ST00585", "ST00586",
+                "ST00587", "ST00588", "ST00589", "ST00590", "ST00591", "ST00592", "ST00593", "ST00594", "ST00595",
+                "ST00596", "ST00597", "ST00598", "ST00599", "ST00600", "ST00601", "ST00602", "ST00603", "ST00604",
+                "ST00605", "ST00606", "ST00607", "ST00608", "ST00609", "ST00610", "ST00611", "ST00612", "ST00613",
+                "ST00614", "ST00615", "ST00616", "ST00617", "ST00618", "ST00619", "ST00620", "ST00621", "ST00622",
+                "ST00623", "ST00624", "ST00625", "ST00626", "ST00627", "ST00628", "ST00629", "ST00630", "ST00631",
+                "ST00632", "ST00633", "ST00634", "ST00635", "ST00636", "ST00637", "ST00638", "ST00639", "ST00640",
+                "ST00641", "ST00642", "ST00643", "ST00644", "ST00645", "ST00646", "ST00647", "ST00648", "ST00649",
+                "ST00650", "ST00651", "ST00652", "ST00653", "ST00654", "ST00655", "ST00656", "ST00657", "ST00658",
+                "ST00659", "ST00660", "ST00661", "ST00662", "ST00663", "ST00664", "ST00665", "ST00666", "ST00667",
+                "ST00668", "ST00669", "ST00670", "ST00671", "ST00672", "ST00673", "ST00674", "ST00675", "ST00676",
+                "ST00677", "ST00678", "ST00679", "ST00680", "ST00681", "ST00682", "ST00683", "ST00684", "ST00685",
+                "ST00686", "ST00687", "ST00688", "ST00689", "ST00690", "ST00691", "ST00692", "ST00693", "ST00694",
+                "ST00695", "ST00696", "ST00697", "ST00698", "ST00699", "ST00700", "ST00701", "ST00702", "ST00703",
+                "ST00704", "ST00705", "ST00706", "ST00707", "ST00708", "ST00709", "ST00710", "ST00711", "ST00712",
+                "ST00713", "ST00714", "ST00715", "ST00716", "ST00717", "ST00718", "ST00719", "ST00720", "ST00721",
+                "ST00722", "ST00723", "ST00724", "ST00725", "ST00726", "ST00727", "ST00728", "ST00729", "ST00730",
+                "ST00731", "ST00732", "ST00733", "ST00734", "ST00735", "ST00736", "ST00737", "ST00738", "ST00739",
+                "ST00740", "ST00741", "ST00742", "ST00743", "ST00744", "ST00745", "ST00746", "ST00747", "ST00748",
+                "ST00749", "ST00750", "ST00751", "ST00752", "ST00753", "ST00754", "ST00755", "ST00756", "ST00757",
+                "ST00758", "ST00759", "ST00760", "ST00761", "ST00762", "ST00763", "ST00764", "ST00765", "ST00766",
+                "ST00767", "ST00768", "ST00769", "ST00770", "ST00771", "ST00772", "ST00773", "ST00774", "ST00775",
+                "ST00776", "ST00777", "ST00778", "ST00779", "ST00780", "ST00781", "ST00782", "ST00783", "ST00784",
+                "ST00785", "ST00786", "ST00787", "ST00788", "ST00789", "ST00790", "ST00791", "ST00792", "ST00793",
+                "ST00794", "ST00795", "ST00796", "ST00797", "ST00798", "ST00799", "ST00800", "ST00801", "ST00802",
+                "ST00803", "ST00804", "ST00805", "ST00806", "ST00807", "ST00808", "ST00809", "ST00810", "ST00811",
+                "ST00812", "ST00813", "ST00814", "ST00815", "ST00816", "ST00817", "ST00818", "ST00819", "ST00820",
+                "ST00821", "ST00822", "ST00823", "ST00824", "ST00825", "ST00826", "ST00827", "ST00828", "ST00829",
+                "ST00830", "ST00831", "ST00832", "ST00833", "ST00834", "ST00835", "ST00836", "ST00837", "ST00838",
+                "ST00839", "ST00840", "ST00841", "ST00842", "ST00843", "ST00844", "ST00845", "ST00846", "ST00847",
+                "ST00848", "ST00849", "ST00850", "ST00851", "ST00852", "ST00853", "ST00854", "ST00855", "ST00856",
+                "ST00857", "ST00858", "ST00859", "ST00860", "ST00861", "ST00862", "ST00863", "ST00864", "ST00865",
+                "ST00866", "ST00867", "ST00868", "ST00869", "ST00870", "ST00871", "ST00872", "ST00873", "ST00874",
+                "ST00875", "ST00876", "ST00877", "ST00878", "ST00879", "ST00880", "ST00881", "ST00882", "ST00883",
+                "ST00884", "ST00885", "ST00886", "ST00887", "ST00888", "ST00889", "ST00890", "ST00891", "ST00892",
+                "ST00893", "ST00894", "ST00895", "ST00896", "ST00897", "ST00898", "ST00899", "ST00900", "ST00901",
+                "ST00902", "ST00903", "ST00904", "ST00905", "ST00906", "ST00907", "ST00908", "ST00909", "ST00910",
+                "ST00911", "ST00912", "ST00913", "ST00914", "ST00915", "ST00916", "ST00917", "ST00918", "ST00919",
+                "ST00920", "ST00921", "ST00922", "ST00923", "ST00924", "ST00925", "ST00926", "ST00927", "ST00928",
+                "ST00929", "ST00930", "ST00931", "ST00932", "ST00933", "ST00934", "ST00935", "ST00936", "ST00937",
+                "ST00938", "ST00939", "ST00940", "ST00941", "ST00942", "ST00943", "ST00944", "ST00945", "ST00946",
+                "ST00947", "ST00948", "ST00949", "ST00950", "ST00951", "ST00952", "ST00953", "ST00954", "ST00955",
+                "ST00956", "ST00957", "ST00958", "ST00959", "ST00960", "ST00961", "ST00962", "ST00963", "ST00964",
+                "ST00965", "ST00966", "ST00967", "ST00968", "ST00969", "ST00970", "ST00971", "ST00972", "ST00973",
+                "ST00974", "ST00975", "ST00976", "ST00977", "ST00978", "ST00979", "ST00980", "ST00981", "ST00982",
+                "ST00983", "ST00984", "ST00985", "ST00986", "ST00987", "ST00988", "ST00989", "ST00990", "ST00991",
+                "ST00992", "ST00993", "ST00994", "ST00995", "ST00996", "ST00997", "ST00998", "ST00999",
+
+                // VT Series
+                "VT00001", "VT00002", "VT00003", "VT00004", "VT00005", "VT00006", "VT00007", "VT00008", "VT00009",
+                "VT00010", "VT00011", "VT00012", "VT00013", "VT00014", "VT00015", "VT00016", "VT00017", "VT00018",
+                "VT00019", "VT00020", "VT00021", "VT00022", "VT00023", "VT00024", "VT00025", "VT00026", "VT00027",
+                "VT00028", "VT00029", "VT00030", "VT00031", "VT00032", "VT00033", "VT00034", "VT00035", "VT00036",
+                "VT00037", "VT00038", "VT00039", "VT00040", "VT00041", "VT00042", "VT00043", "VT00044", "VT00045",
+                "VT00046", "VT00047", "VT00048", "VT00049", "VT00050", "VT00051", "VT00052", "VT00053", "VT00054",
+                "VT00055", "VT00056", "VT00057", "VT00058", "VT00059", "VT00060", "VT00061", "VT00062", "VT00063",
+                "VT00064", "VT00065", "VT00066", "VT00067", "VT00068", "VT00069", "VT00070", "VT00071", "VT00072",
+                "VT00073", "VT00074", "VT00075", "VT00076", "VT00077", "VT00078", "VT00079", "VT00080", "VT00081",
+                "VT00082", "VT00083", "VT00084", "VT00085", "VT00086", "VT00087", "VT00088", "VT00089", "VT00090",
+                "VT00091", "VT00092", "VT00093", "VT00094", "VT00095", "VT00096", "VT00097", "VT00098", "VT00099",
+                "VT00100", "VT00101", "VT00102", "VT00103", "VT00104", "VT00105", "VT00106", "VT00107", "VT00108",
+                "VT00109", "VT00110", "VT00111", "VT00112", "VT00113", "VT00114", "VT00115", "VT00116", "VT00117",
+                "VT00118", "VT00119", "VT00120", "VT00121", "VT00122", "VT00123", "VT00124", "VT00125", "VT00126",
+                "VT00127", "VT00128", "VT00129", "VT00130", "VT00131", "VT00132", "VT00133", "VT00134", "VT00135",
+                "VT00136", "VT00137", "VT00138", "VT00139", "VT00140", "VT00141", "VT00142", "VT00143", "VT00144",
+                "VT00145", "VT00146", "VT00147", "VT00148", "VT00149", "VT00150", "VT00151", "VT00152", "VT00153",
+                "VT00154", "VT00155", "VT00156", "VT00157", "VT00158", "VT00159", "VT00160", "VT00161", "VT00162",
+                "VT00163", "VT00164", "VT00165", "VT00166", "VT00167", "VT00168", "VT00169", "VT00170", "VT00171",
+                "VT00172", "VT00173", "VT00174", "VT00175", "VT00176", "VT00177", "VT00178", "VT00179", "VT00180",
+                "VT00181", "VT00182", "VT00183", "VT00184", "VT00185", "VT00186", "VT00187", "VT00188", "VT00189",
+                "VT00190", "VT00191", "VT00192", "VT00193", "VT00194", "VT00195", "VT00196", "VT00197", "VT00198",
+                "VT00199", "VT00200", "VT00201", "VT00202", "VT00203", "VT00204", "VT00205", "VT00206", "VT00207",
+                "VT00208", "VT00209", "VT00210", "VT00211", "VT00212", "VT00213", "VT00214", "VT00215", "VT00216",
+                "VT00217", "VT00218", "VT00219", "VT00220", "VT00221", "VT00222", "VT00223", "VT00224", "VT00225",
+                "VT00226", "VT00227", "VT00228", "VT00229", "VT00230", "VT00231", "VT00232", "VT00233", "VT00234",
+                "VT00235", "VT00236", "VT00237", "VT00238", "VT00239", "VT00240", "VT00241", "VT00242", "VT00243",
+                "VT00244", "VT00245", "VT00246", "VT00247", "VT00248", "VT00249", "VT00250", "VT00251", "VT00252",
+                "VT00253", "VT00254", "VT00255", "VT00256", "VT00257", "VT00258", "VT00259", "VT00260", "VT00261",
+                "VT00262", "VT00263", "VT00264", "VT00265", "VT00266", "VT00267", "VT00268", "VT00269", "VT00270",
+                "VT00271", "VT00272", "VT00273", "VT00274", "VT00275", "VT00276", "VT00277", "VT00278", "VT00279",
+                "VT00280", "VT00281", "VT00282", "VT00283", "VT00284", "VT00285", "VT00286", "VT00287", "VT00288",
+                "VT00289", "VT00290", "VT00291", "VT00292", "VT00293", "VT00294", "VT00295", "VT00296", "VT00297",
+                "VT00298", "VT00299", "VT00300", "VT00301", "VT00302", "VT00303", "VT00304", "VT00305", "VT00306",
+                "VT00307", "VT00308", "VT00309", "VT00310", "VT00311", "VT00312", "VT00313", "VT00314", "VT00315",
+                "VT00316", "VT00317", "VT00318", "VT00319", "VT00320", "VT00321", "VT00322", "VT00323", "VT00324",
+                "VT00325", "VT00326", "VT00327", "VT00328", "VT00329", "VT00330", "VT00331", "VT00332", "VT00333",
+                "VT00334", "VT00335", "VT00336", "VT00337", "VT00338", "VT00339", "VT00340", "VT00341", "VT00342",
+                "VT00343", "VT00344", "VT00345", "VT00346", "VT00347", "VT00348", "VT00349", "VT00350", "VT00351",
+                "VT00352", "VT00353", "VT00354", "VT00355", "VT00356", "VT00357", "VT00358", "VT00359", "VT00360",
+                "VT00361", "VT00362", "VT00363", "VT00364", "VT00365", "VT00366", "VT00367", "VT00368", "VT00369",
+                "VT00370", "VT00371", "VT00372", "VT00373", "VT00374", "VT00375", "VT00376", "VT00377", "VT00378",
+                "VT00379", "VT00380", "VT00381", "VT00382", "VT00383", "VT00384", "VT00385", "VT00386", "VT00387",
+                "VT00388", "VT00389", "VT00390", "VT00391", "VT00392", "VT00393", "VT00394", "VT00395", "VT00396",
+                "VT00397", "VT00398", "VT00399", "VT00400", "VT00401", "VT00402", "VT00403", "VT00404", "VT00405",
+                "VT00406", "VT00407", "VT00408", "VT00409", "VT00410", "VT00411", "VT00412", "VT00413", "VT00414",
+                "VT00415", "VT00416", "VT00417", "VT00418", "VT00419", "VT00420", "VT00421", "VT00422", "VT00423",
+                "VT00424", "VT00425", "VT00426", "VT00427", "VT00428", "VT00429", "VT00430", "VT00431", "VT00432",
+                "VT00433", "VT00434", "VT00435", "VT00436", "VT00437", "VT00438", "VT00439", "VT00440", "VT00441",
+                "VT00442", "VT00443", "VT00444", "VT00445", "VT00446", "VT00447", "VT00448", "VT00449", "VT00450",
+                "VT00451", "VT00452", "VT00453", "VT00454", "VT00455", "VT00456", "VT00457", "VT00458", "VT00459",
+                "VT00460", "VT00461", "VT00462", "VT00463", "VT00464", "VT00465", "VT00466", "VT00467", "VT00468",
+                "VT00469", "VT00470", "VT00471", "VT00472", "VT00473", "VT00474", "VT00475", "VT00476", "VT00477",
+                "VT00478", "VT00479", "VT00480", "VT00481", "VT00482", "VT00483", "VT00484", "VT00485", "VT00486",
+                "VT00487", "VT00488", "VT00489", "VT00490", "VT00491", "VT00492", "VT00493", "VT00494", "VT00495",
+                "VT00496", "VT00497", "VT00498", "VT00499", "VT00500", "VT00501", "VT00502", "VT00503", "VT00504",
+                "VT00505", "VT00506", "VT00507", "VT00508", "VT00509", "VT00510", "VT00511", "VT00512", "VT00513",
+                "VT00514", "VT00515", "VT00516", "VT00517", "VT00518", "VT00519", "VT00520", "VT00521", "VT00522",
+                "VT00523", "VT00524", "VT00525", "VT00526", "VT00527", "VT00528", "VT00529", "VT00530", "VT00531",
+                "VT00532", "VT00533", "VT00534", "VT00535", "VT00536", "VT00537", "VT00538", "VT00539", "VT00540",
+                "VT00541", "VT00542", "VT00543", "VT00544", "VT00545", "VT00546", "VT00547", "VT00548", "VT00549",
+                "VT00550", "VT00551", "VT00552", "VT00553", "VT00554", "VT00555", "VT00556", "VT00557", "VT00558",
+                "VT00559", "VT00560", "VT00561", "VT00562", "VT00563", "VT00564", "VT00565", "VT00566", "VT00567",
+                "VT00568", "VT00569", "VT00570", "VT00571", "VT00572", "VT00573", "VT00574", "VT00575", "VT00576",
+                "VT00577", "VT00578", "VT00579", "VT00580", "VT00581", "VT00582", "VT00583", "VT00584", "VT00585",
+                "VT00586", "VT00587", "VT00588", "VT00589", "VT00590", "VT00591", "VT00592", "VT00593", "VT00594",
+                "VT00595", "VT00596", "VT00597", "VT00598", "VT00599", "VT00600", "VT00601", "VT00602", "VT00603",
+                "VT00604", "VT00605", "VT00606", "VT00607", "VT00608", "VT00609", "VT00610", "VT00611", "VT00612",
+                "VT00613", "VT00614", "VT00615", "VT00616", "VT00617", "VT00618", "VT00619", "VT00620", "VT00621",
+                "VT00622", "VT00623", "VT00624", "VT00625", "VT00626", "VT00627", "VT00628", "VT00629", "VT00630",
+                "VT00631", "VT00632", "VT00633", "VT00634", "VT00635", "VT00636", "VT00637", "VT00638", "VT00639",
+                "VT00640", "VT00641", "VT00642", "VT00643", "VT00644", "VT00645", "VT00646", "VT00647", "VT00648",
+                "VT00649", "VT00650", "VT00651", "VT00652", "VT00653", "VT00654", "VT00655", "VT00656", "VT00657",
+                "VT00658", "VT00659", "VT00660", "VT00661", "VT00662", "VT00663", "VT00664", "VT00665", "VT00666",
+                "VT00667", "VT00668", "VT00669", "VT00670", "VT00671", "VT00672", "VT00673", "VT00674", "VT00675",
+                "VT00676", "VT00677", "VT00678", "VT00679", "VT00680", "VT00681", "VT00682", "VT00683", "VT00684",
+                "VT00685", "VT00686", "VT00687", "VT00688", "VT00689", "VT00690", "VT00691", "VT00692", "VT00693",
+                "VT00694", "VT00695", "VT00696", "VT00697", "VT00698", "VT00699", "VT00700", "VT00701", "VT00702",
+                "VT00703", "VT00704", "VT00705", "VT00706", "VT00707", "VT00708", "VT00709", "VT00710", "VT00711",
+                "VT00712", "VT00713", "VT00714", "VT00715", "VT00716", "VT00717", "VT00718", "VT00719", "VT00720",
+                "VT00721", "VT00722", "VT00723", "VT00724", "VT00725", "VT00726", "VT00727", "VT00728", "VT00729",
+                "VT00730", "VT00731", "VT00732", "VT00733", "VT00734", "VT00735", "VT00736", "VT00737", "VT00738",
+                "VT00739", "VT00740", "VT00741", "VT00742", "VT00743", "VT00744", "VT00745", "VT00746", "VT00747",
+                "VT00748", "VT00749", "VT00750", "VT00751", "VT00752", "VT00753", "VT00754", "VT00755", "VT00756",
+                "VT00757", "VT00758", "VT00759", "VT00760", "VT00761", "VT00762", "VT00763", "VT00764", "VT00765",
+                "VT00766", "VT00767", "VT00768", "VT00769", "VT00770", "VT00771", "VT00772", "VT00773", "VT00774",
+                "VT00775", "VT00776", "VT00777", "VT00778", "VT00779", "VT00780", "VT00781", "VT00782", "VT00783",
+                "VT00784", "VT00785", "VT00786", "VT00787", "VT00788", "VT00789", "VT00790", "VT00791", "VT00792",
+                "VT00793", "VT00794", "VT00795", "VT00796", "VT00797", "VT00798", "VT00799", "VT00800", "VT00801",
+                "VT00802", "VT00803", "VT00804", "VT00805", "VT00806", "VT00807", "VT00808", "VT00809", "VT00810",
+                "VT00811", "VT00812", "VT00813", "VT00814", "VT00815", "VT00816", "VT00817", "VT00818", "VT00819",
+                "VT00820", "VT00821", "VT00822", "VT00823", "VT00824", "VT00825", "VT00826", "VT00827", "VT00828",
+                "VT00829", "VT00830", "VT00831", "VT00832", "VT00833", "VT00834", "VT00835", "VT00836", "VT00837",
+                "VT00838", "VT00839", "VT00840", "VT00841", "VT00842", "VT00843", "VT00844", "VT00845", "VT00846",
+                "VT00847", "VT00848", "VT00849", "VT00850", "VT00851", "VT00852", "VT00853", "VT00854", "VT00855",
+                "VT00856", "VT00857", "VT00858", "VT00859", "VT00860", "VT00861", "VT00862", "VT00863", "VT00864",
+                "VT00865", "VT00866", "VT00867", "VT00868", "VT00869", "VT00870", "VT00871", "VT00872", "VT00873",
+                "VT00874", "VT00875", "VT00876", "VT00877", "VT00878", "VT00879", "VT00880", "VT00881", "VT00882",
+                "VT00883", "VT00884", "VT00885", "VT00886", "VT00887", "VT00888", "VT00889", "VT00890", "VT00891",
+                "VT00892", "VT00893", "VT00894", "VT00895", "VT00896", "VT00897", "VT00898", "VT00899", "VT00900",
+                "VT00901", "VT00902", "VT00903", "VT00904", "VT00905", "VT00906", "VT00907", "VT00908", "VT00909",
+                "VT00910", "VT00911", "VT00912", "VT00913", "VT00914", "VT00915", "VT00916", "VT00917", "VT00918",
+                "VT00919", "VT00920", "VT00921", "VT00922", "VT00923", "VT00924", "VT00925", "VT00926", "VT00927",
+                "VT00928", "VT00929", "VT00930", "VT00931", "VT00932", "VT00933", "VT00934", "VT00935", "VT00936",
+                "VT00937", "VT00938", "VT00939", "VT00940", "VT00941", "VT00942", "VT00943", "VT00944", "VT00945",
+                "VT00946", "VT00947", "VT00948", "VT00949", "VT00950", "VT00951", "VT00952", "VT00953", "VT00954",
+                "VT00955", "VT00956", "VT00957", "VT00958", "VT00959", "VT00960", "VT00961", "VT00962", "VT00963",
+                "VT00964", "VT00965", "VT00966", "VT00967", "VT00968", "VT00969", "VT00970", "VT00971", "VT00972",
+                "VT00973", "VT00974", "VT00975", "VT00976", "VT00977", "VT00978", "VT00979", "VT00980", "VT00981",
+                "VT00982", "VT00983", "VT00984", "VT00985", "VT00986", "VT00987", "VT00988", "VT00989", "VT00990",
+                "VT00991", "VT00992", "VT00993", "VT00994", "VT00995", "VT00996", "VT00997", "VT00998", "VT00999",
+                "VT01000", "VT01001", "VT01002", "VT01003", "VT01004", "VT01005", "VT01006", "VT01007", "VT01008",
+                "VT01009", "VT01010", "VT01011", "VT01012", "VT01013", "VT01014", "VT01015", "VT01016", "VT01017",
+                "VT01018", "VT01019", "VT01020", "VT01021", "VT01022", "VT01023", "VT01024", "VT01025", "VT01026",
+                "VT01027", "VT01028", "VT01029", "VT01030", "VT01031", "VT01032", "VT01033", "VT01034", "VT01035",
+                "VT01036", "VT01037", "VT01038", "VT01039", "VT01040", "VT01041", "VT01042", "VT01043", "VT01044",
+                "VT01045", "VT01046", "VT01047", "VT01048", "VT01049", "VT01050", "VT01051", "VT01052", "VT01053",
+                "VT01054", "VT01055", "VT01056", "VT01057", "VT01058", "VT01059", "VT01060", "VT01061", "VT01062",
+                "VT01063", "VT01064", "VT01065", "VT01066", "VT01067", "VT01068", "VT01069", "VT01070", "VT01071",
+                "VT01072", "VT01073", "VT01074", "VT01075", "VT01076", "VT01077", "VT01078", "VT01079", "VT01080",
+                "VT01081", "VT01082", "VT01083", "VT01084", "VT01085", "VT01086", "VT01087", "VT01088", "VT01089",
+                "VT01090", "VT01091", "VT01092", "VT01093", "VT01094", "VT01095", "VT01096", "VT01097", "VT01098",
+                "VT01099", "VT01100", "VT01101", "VT01102", "VT01103", "VT01104", "VT01105", "VT01106", "VT01107",
+                "VT01108", "VT01109", "VT01110", "VT01111", "VT01112", "VT01113", "VT01114", "VT01115", "VT01116",
+                "VT01117", "VT01118", "VT01119", "VT01120", "VT01121", "VT01122", "VT01123", "VT01124", "VT01125",
+                "VT01126", "VT01127", "VT01128", "VT01129", "VT01130", "VT01131", "VT01132", "VT01133", "VT01134",
+                "VT01135", "VT01136", "VT01137", "VT01138", "VT01139", "VT01140", "VT01141", "VT01142", "VT01143",
+                "VT01144", "VT01145", "VT01146", "VT01147", "VT01148", "VT01149", "VT01150", "VT01151", "VT01152",
+                "VT01153", "VT01154", "VT01155", "VT01156", "VT01157", "VT01158", "VT01159", "VT01160", "VT01161",
+                "VT01162", "VT01163", "VT01164", "VT01165", "VT01166", "VT01167", "VT01168", "VT01169", "VT01170",
+                "VT01171", "VT01172", "VT01173", "VT01174", "VT01175", "VT01176", "VT01177", "VT01178", "VT01179",
+                "VT01180", "VT01181", "VT01182", "VT01183", "VT01184", "VT01185", "VT01186", "VT01187", "VT01188",
+                "VT01189", "VT01190", "VT01191", "VT01192", "VT01193", "VT01194", "VT01195", "VT01196", "VT01197",
+                "VT01198", "VT01199", "VT01200", "VT01201", "VT01202", "VT01203", "VT01204", "VT01205", "VT01206",
+                "VT01207", "VT01208", "VT01209", "VT01210", "VT01211", "VT01212", "VT01213", "VT01214", "VT01215",
+                "VT01216", "VT01217", "VT01218", "VT01219", "VT01220", "VT01221", "VT01222", "VT01223", "VT01224",
+                "VT01225", "VT01226", "VT01227", "VT01228", "VT01229", "VT01230", "VT01231", "VT01232", "VT01233",
+                "VT01234", "VT01235", "VT01236", "VT01237", "VT01238", "VT01239", "VT01240", "VT01241", "VT01242",
+                "VT01243", "VT01244", "VT01245", "VT01246", "VT01247", "VT01248", "VT01249", "VT01250", "VT01251",
+                "VT01252", "VT01253", "VT01254", "VT01255", "VT01256", "VT01257", "VT01258", "VT01259", "VT01260",
+                "VT01261", "VT01262", "VT01263", "VT01264", "VT01265", "VT01266", "VT01267", "VT01268", "VT01269",
+                "VT01270", "VT01271", "VT01272", "VT01273", "VT01274", "VT01275", "VT01276", "VT01277", "VT01278",
+                "VT01279", "VT01280", "VT01281", "VT01282", "VT01283", "VT01284", "VT01285", "VT01286", "VT01287",
+                "VT01288", "VT01289", "VT01290", "VT01291", "VT01292", "VT01293", "VT01294", "VT01295", "VT01296",
+                "VT01297", "VT01298", "VT01299", "VT01300", "VT01301", "VT01302", "VT01303", "VT01304", "VT01305",
+                "VT01306", "VT01307", "VT01308", "VT01309", "VT01310", "VT01311", "VT01312", "VT01313", "VT01314",
+                "VT01315", "VT01316", "VT01317", "VT01318", "VT01319", "VT01320", "VT01321", "VT01322", "VT01323",
+                "VT01324", "VT01325", "VT01326", "VT01327", "VT01328", "VT01329", "VT01330", "VT01331", "VT01332",
+                "VT01333", "VT01334", "VT01335", "VT01336", "VT01337", "VT01338", "VT01339", "VT01340", "VT01341",
+                "VT01342", "VT01343", "VT01344", "VT01345", "VT01346", "VT01347", "VT01348", "VT01349", "VT01350",
+                "VT01351", "VT01352", "VT01353", "VT01354", "VT01355", "VT01356", "VT01357", "VT01358", "VT01359",
+                "VT01360", "VT01361", "VT01362", "VT01363", "VT01364", "VT01365", "VT01366", "VT01367", "VT01368",
+                "VT01369", "VT01370", "VT01371", "VT01372", "VT01373", "VT01374", "VT01375", "VT01376", "VT01377",
+                "VT01378", "VT01379", "VT01380", "VT01381", "VT01382", "VT01383", "VT01384", "VT01385", "VT01386",
+                "VT01387", "VT01388", "VT01389", "VT01390", "VT01391", "VT01392", "VT01393", "VT01394", "VT01395",
+                "VT01396", "VT01397", "VT01398", "VT01399", "VT01400", "VT01401", "VT01402", "VT01403", "VT01404",
+                "VT01405", "VT01406", "VT01407", "VT01408", "VT01409", "VT01410", "VT01411", "VT01412", "VT01413",
+                "VT01414", "VT01415", "VT01416", "VT01417", "VT01418", "VT01419", "VT01420", "VT01421", "VT01422",
+                "VT01423", "VT01424", "VT01425", "VT01426", "VT01427", "VT01428", "VT01429", "VT01430", "VT01431",
+                "VT01432", "VT01433", "VT01434", "VT01435", "VT01436", "VT01437", "VT01438", "VT01439", "VT01440",
+                "VT01441", "VT01442", "VT01443", "VT01444", "VT01445", "VT01446", "VT01447", "VT01448", "VT01449",
+                "VT01450", "VT01451", "VT01452", "VT01453", "VT01454", "VT01455", "VT01456", "VT01457", "VT01458",
+                "VT01459", "VT01460", "VT01461", "VT01462", "VT01463", "VT01464", "VT01465", "VT01466", "VT01467",
+                "VT01468", "VT01469", "VT01470", "VT01471", "VT01472", "VT01473", "VT01474", "VT01475", "VT01476",
+                "VT01477", "VT01478", "VT01479", "VT01480", "VT01481", "VT01482", "VT01483", "VT01484", "VT01485",
+                "VT01486", "VT01487", "VT01488", "VT01489", "VT01490", "VT01491", "VT01492", "VT01493", "VT01494",
+                "VT01495", "VT01496", "VT01497", "VT01498", "VT01499", "VT01500",
+
+                // GT Series
+                "GT00001", "GT00002", "GT00003", "GT00004", "GT00005", "GT00006", "GT00007", "GT00008", "GT00009",
+                "GT00010", "GT00011", "GT00012", "GT00013", "GT00014", "GT00015", "GT00016", "GT00017", "GT00018",
+                "GT00019", "GT00020", "GT00021", "GT00022", "GT00023", "GT00024", "GT00025", "GT00026", "GT00027",
+                "GT00028", "GT00029", "GT00030", "GT00031", "GT00032", "GT00033", "GT00034", "GT00035", "GT00036",
+                "GT00037", "GT00038", "GT00039", "GT00040", "GT00041", "GT00042", "GT00043", "GT00044", "GT00045",
+                "GT00046", "GT00047", "GT00048", "GT00049", "GT00050", "GT00051", "GT00052", "GT00053", "GT00054",
+                "GT00055", "GT00056", "GT00057", "GT00058", "GT00059", "GT00060", "GT00061", "GT00062", "GT00063",
+                "GT00064", "GT00065", "GT00066", "GT00067", "GT00068", "GT00069", "GT00070", "GT00071", "GT00072",
+                "GT00073", "GT00074", "GT00075", "GT00076", "GT00077", "GT00078", "GT00079", "GT00080", "GT00081",
+                "GT00082", "GT00083", "GT00084", "GT00085", "GT00086", "GT00087", "GT00088", "GT00089", "GT00090",
+                "GT00091", "GT00092", "GT00093", "GT00094", "GT00095", "GT00096", "GT00097", "GT00098", "GT00099",
+                "GT00100", "GT00101", "GT00102", "GT00103", "GT00104", "GT00105", "GT00106", "GT00107", "GT00108",
+                "GT00109", "GT00110", "GT00111", "GT00112", "GT00113", "GT00114", "GT00115", "GT00116", "GT00117",
+                "GT00118", "GT00119", "GT00120", "GT00121", "GT00122", "GT00123", "GT00124", "GT00125", "GT00126",
+                "GT00127", "GT00128", "GT00129", "GT00130", "GT00131", "GT00132", "GT00133", "GT00134", "GT00135",
+                "GT00136", "GT00137", "GT00138", "GT00139", "GT00140", "GT00141", "GT00142", "GT00143", "GT00144",
+                "GT00145", "GT00146", "GT00147", "GT00148", "GT00149", "GT00150", "GT00151", "GT00152", "GT00153",
+                "GT00154", "GT00155", "GT00156", "GT00157", "GT00158", "GT00159", "GT00160", "GT00161", "GT00162",
+                "GT00163", "GT00164", "GT00165", "GT00166", "GT00167", "GT00168", "GT00169", "GT00170", "GT00171",
+                "GT00172", "GT00173", "GT00174", "GT00175", "GT00176", "GT00177", "GT00178", "GT00179", "GT00180",
+                "GT00181", "GT00182", "GT00183", "GT00184", "GT00185", "GT00186", "GT00187", "GT00188", "GT00189",
+                "GT00190", "GT00191", "GT00192", "GT00193", "GT00194", "GT00195", "GT00196", "GT00197", "GT00198",
+                "GT00199", "GT00200", "GT00201", "GT00202", "GT00203", "GT00204", "GT00205", "GT00206", "GT00207",
+                "GT00208", "GT00209", "GT00210", "GT00211", "GT00212", "GT00213", "GT00214", "GT00215", "GT00216",
+                "GT00217", "GT00218", "GT00219", "GT00220", "GT00221", "GT00222", "GT00223", "GT00224", "GT00225",
+                "GT00226", "GT00227", "GT00228", "GT00229", "GT00230", "GT00231", "GT00232", "GT00233", "GT00234",
+                "GT00235", "GT00236", "GT00237", "GT00238", "GT00239", "GT00240", "GT00241", "GT00242", "GT00243",
+                "GT00244", "GT00245", "GT00246", "GT00247", "GT00248", "GT00249", "GT00250", "GT00251", "GT00252",
+                "GT00253", "GT00254", "GT00255", "GT00256", "GT00257", "GT00258", "GT00259", "GT00260", "GT00261",
+                "GT00262", "GT00263", "GT00264", "GT00265", "GT00266", "GT00267", "GT00268", "GT00269", "GT00270",
+                "GT00271", "GT00272", "GT00273", "GT00274", "GT00275", "GT00276", "GT00277", "GT00278", "GT00279",
+                "GT00280", "GT00281", "GT00282", "GT00283", "GT00284", "GT00285", "GT00286", "GT00287", "GT00288",
+                "GT00289", "GT00290", "GT00291", "GT00292", "GT00293", "GT00294", "GT00295", "GT00296", "GT00297",
+                "GT00298", "GT00299", "GT00300", "GT00301", "GT00302", "GT00303", "GT00304", "GT00305", "GT00306",
+                "GT00307", "GT00308", "GT00309", "GT00310", "GT00311", "GT00312", "GT00313", "GT00314", "GT00315",
+                "GT00316", "GT00317", "GT00318", "GT00319", "GT00320", "GT00321", "GT00322", "GT00323", "GT00324",
+                "GT00325", "GT00326", "GT00327", "GT00328", "GT00329", "GT00330", "GT00331", "GT00332", "GT00333",
+                "GT00334", "GT00335", "GT00336", "GT00337", "GT00338", "GT00339", "GT00340", "GT00341", "GT00342",
+                "GT00343", "GT00344", "GT00345", "GT00346", "GT00347", "GT00348", "GT00349", "GT00350", "GT00351",
+                "GT00352", "GT00353", "GT00354", "GT00355", "GT00356", "GT00357", "GT00358", "GT00359", "GT00360",
+                "GT00361", "GT00362", "GT00363", "GT00364", "GT00365", "GT00366", "GT00367", "GT00368", "GT00369",
+                "GT00370", "GT00371", "GT00372", "GT00373", "GT00374", "GT00375", "GT00376", "GT00377", "GT00378",
+                "GT00379", "GT00380", "GT00381", "GT00382", "GT00383", "GT00384", "GT00385", "GT00386", "GT00387",
+                "GT00388", "GT00389", "GT00390", "GT00391", "GT00392", "GT00393", "GT00394", "GT00395", "GT00396",
+                "GT00397", "GT00398", "GT00399", "GT00400", "GT00401", "GT00402", "GT00403", "GT00404", "GT00405",
+                "GT00406", "GT00407", "GT00408", "GT00409", "GT00410", "GT00411", "GT00412", "GT00413", "GT00414",
+                "GT00415", "GT00416", "GT00417", "GT00418", "GT00419", "GT00420", "GT00421", "GT00422", "GT00423",
+                "GT00424", "GT00425", "GT00426", "GT00427", "GT00428", "GT00429", "GT00430", "GT00431", "GT00432",
+                "GT00433", "GT00434", "GT00435", "GT00436", "GT00437", "GT00438", "GT00439", "GT00440", "GT00441",
+                "GT00442", "GT00443", "GT00444", "GT00445", "GT00446", "GT00447", "GT00448", "GT00449", "GT00450",
+                "GT00451", "GT00452", "GT00453", "GT00454", "GT00455", "GT00456", "GT00457", "GT00458", "GT00459",
+                "GT00460", "GT00461", "GT00462", "GT00463", "GT00464", "GT00465", "GT00466", "GT00467", "GT00468",
+                "GT00469", "GT00470", "GT00471", "GT00472", "GT00473", "GT00474", "GT00475", "GT00476", "GT00477",
+                "GT00478", "GT00479", "GT00480", "GT00481", "GT00482", "GT00483", "GT00484", "GT00485", "GT00486",
+                "GT00487", "GT00488", "GT00489", "GT00490", "GT00491", "GT00492", "GT00493", "GT00494", "GT00495",
+                "GT00496", "GT00497", "GT00498", "GT00499", "GT00500", "GT00501", "GT00502", "GT00503", "GT00504",
+                "GT00505", "GT00506", "GT00507", "GT00508", "GT00509", "GT00510", "GT00511", "GT00512", "GT00513",
+                "GT00514", "GT00515", "GT00516", "GT00517", "GT00518", "GT00519", "GT00520", "GT00521", "GT00522",
+                "GT00523", "GT00524", "GT00525", "GT00526", "GT00527", "GT00528", "GT00529", "GT00530", "GT00531",
+                "GT00532", "GT00533", "GT00534", "GT00535", "GT00536", "GT00537", "GT00538", "GT00539", "GT00540",
+                "GT00541", "GT00542", "GT00543", "GT00544", "GT00545", "GT00546", "GT00547", "GT00548", "GT00549",
+                "GT00550", "GT00551", "GT00552", "GT00553", "GT00554", "GT00555", "GT00556", "GT00557", "GT00558",
+                "GT00559", "GT00560", "GT00561", "GT00562", "GT00563", "GT00564", "GT00565", "GT00566", "GT00567",
+                "GT00568", "GT00569", "GT00570", "GT00571", "GT00572", "GT00573", "GT00574", "GT00575", "GT00576",
+                "GT00577", "GT00578", "GT00579", "GT00580", "GT00581", "GT00582", "GT00583", "GT00584", "GT00585",
+                "GT00586", "GT00587", "GT00588", "GT00589", "GT00590", "GT00591", "GT00592", "GT00593", "GT00594",
+                "GT00595", "GT00596", "GT00597", "GT00598", "GT00599", "GT00600", "GT00601", "GT00602", "GT00603",
+                "GT00604"
+            ];
+
+            const content = tickets.map(t => `<div class="ticket-no">${t}</div>`).join('');
+            list.innerHTML = content + content;
+        }
+
+
+        // စာမျက်နှာပွင့်တာနဲ့ အလုပ်လုပ်ခိုင်းမယ်
+        window.onload = initTicketScroll;
+    </script>
+</body>
+
+</html>
